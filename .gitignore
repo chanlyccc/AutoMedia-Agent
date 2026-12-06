@@ -1,0 +1,106 @@
+temp/
+/settings/
+tmp/
+
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+build/
+dist/
+*.egg-info/
+
+.streamlit/
+
+.vscode/
+.idea/
+*.swp
+*.swo
+
+.DS_Store
+Thumbs.db
+
+# Sensitive files (API keys, credentials)
+config.json
+.env
+.env.*
+!.env.example
+auth.json
+mykey.json
+
+# Runtime temp files (logs, videos, downloads)
+temp/
+tmp/
+*.log
+model_responses.txt
+/publish_dom_dump.json
+/*_dom_dump.json
+/_tmp_*.py
+/debug_*.py
+
+# Stray media dropped at repo root (creative deliverables / scratch downloads).
+# Anchored to root only, so tracked assets/ and frontends/ media are unaffected.
+/*.mp4
+/*.mov
+/*.jpg
+/*.jpeg
+/*.png
+/*.gif
+/*.webp
+/*.docx
+
+tasks/
+
+# Private/local domain skills stay on this machine and out of shared source.
+skills/local/
+
+*.zip
+*.exe
+
+# Runtime preferences and session memory are local-only.
+memory/
+
+# Visual Studio
+.vs/
+restore_commit.txt
+
+sche_tasks/
+# CDP Bridge 密钥配置（首次运行自动生成）
+assets/tmwd_cdp_bridge/config.js
+assets/copilot_proxy.pyw
+**log.*
+
+# Only the explicit AutoMedia autonomous loop is shipped.
+reflect/*
+!reflect/autonomous.py
+
+# Universal: never track __pycache__ anywhere
+**/__pycache__/
+
+.claude/
+
+# Web locator self-learning cache (selector cache for VLM visual click layer)
+.cache/
+
+# Personal requirements, account evidence and historical development records.
+/USER_REQUIREMENTS.md
+/.uicraft.md
+/docs/_local/
+/docs/ACCOUNT_RESTRICTION.md
+/docs/CONTINUATION.md
+/docs/DELIVERY.md
+/docs/MAC_BROWSER_VALIDATION.md
+/docs/FRONTEND_PLAYFUL_REDESIGN.md
+/docs/REBUILD_DECISIONS.md
+/docs/UPSTREAM_RESEARCH.md
+/automedia-project-overview/
+/automedia-architecture/
+.pytest_cache/
+.screenshots/
+/.trae/
+# Additional local UI verification captures; public README assets are explicit.
+/docs/EXECUTION_FEED_MOBILE.png
+/docs/FRONTEND_STUDIO_MOBILE.png
+/docs/FRONTEND_STUDIO_RHYTHM.png

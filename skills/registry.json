@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "layers": ["router", "workflow", "capability", "resource"],
+  "rules": {
+    "router_can_depend_on": ["workflow", "capability"],
+    "workflow_can_depend_on": ["capability", "resource"],
+    "capability_can_depend_on": ["resource"],
+    "resource_can_depend_on": []
+  },
+  "tool_skill_gates": {
+    "douyin_browse": "douyin_browse",
+    "web_visual_click": "perception_action",
+    "web_visual_fill": "perception_action",
+    "web_learn_page": "perception_action",
+    "web_desktop": "perception_action",
+    "xhs_list_feeds": "xhs_search",
+    "xhs_search_feeds": "xhs_search",
+    "xhs_get_feed_detail": "xhs_search",
+    "xhs_user_profile": "xhs_search",
+    "xhs_search_viral": "xhs_search",
+    "xhs_like_feed": "xhs_interact",
+    "xhs_favorite_feed": "xhs_interact",
+    "xhs_post_comment": "xhs_interact",
+    "xhs_reply_comment": "xhs_interact",
+    "xhs_follow_user": "xhs_interact",
+    "xhs_notifications": "xhs_manage",
+    "xhs_own_profile": "xhs_manage",
+    "xhs_test_account": "xhs_manage",
+    "xhs_creator_page": "xhs_manage",
+    "xhs_manage_note": "xhs_manage",
+    "xhs_messages": "xhs_manage",
+    "xhs_drafts": "xhs_manage",
+    "xhs_collections": "xhs_manage",
+    "xhs_rss": "xhs_manage",
+    "xhs_prepare_note": "xhs_publish",
+    "xhs_publish_content": "xhs_publish",
+    "xhs_publish_video": "xhs_publish",
+    "xhs_publish_longform": "xhs_publish",
+    "xhs_publish_podcast": "xhs_publish",
+    "xhs_content_queue": "xhs_publish",
+    "xhs_identify_dish": "xhs_edit",
+    "xhs_image_review": "xhs_edit",
+    "xhs_image_edit": "xhs_edit",
+    "xhs_image_generate": "xhs_edit",
+    "xhs_publish_note": "xhs_publish"
+  },
+  "skills": {
+    "agent_core": {
+      "layer": "router",
+      "path": "hard_skills/agent_core/SKILL.md",
+      "routable": true,
+      "depends_on": ["research_mode", "operate_mode", "xhs_review", "xhs_search", "douyin_browse", "xhs_interact", "xhs_publish", "xhs_manage", "explore_mode"]
+    },
+    "research_mode": {
+      "layer": "workflow",
+      "path": "hard_skills/research_mode/SKILL.md",
+      "routable": false,
+      "depends_on": ["xhs_search", "douyin_browse", "xhs_interact", "explore_mode", "perception_action", "search_anywhere"]
+    },
+    "operate_mode": {
+      "layer": "workflow",
+      "path": "hard_skills/operate_mode/SKILL.md",
+      "routable": false,
+      "depends_on": ["xhs_search", "douyin_browse", "xhs_interact", "xhs_edit", "xhs_publish", "xhs_manage", "explore_mode", "perception_action", "search_anywhere", "commercial_ad_production", "git_content_creation", "personal_operating_method"]
+    },
+    "xhs_review": {
+      "layer": "workflow",
+      "path": "hard_skills/xhs_review/SKILL.md",
+      "routable": false,
+      "depends_on": ["xhs_search", "xhs_edit", "xhs_publish", "xhs_review_prompt"]
+    },
+    "explore_mode": {
+      "layer": "capability",
+      "path": "hard_skills/explore_mode/SKILL.md",
+      "routable": false,
+      "depends_on": []
+    },
+    "perception_action": {
+      "layer": "capability",
+      "path": "hard_skills/perception_action/SKILL.md",
+      "routable": false,
+      "depends_on": []
+    },
+    "xhs_search": {
+      "layer": "capability",
+      "path": "hard_skills/xhs_search/SKILL.md",
+      "routable": false,
+      "depends_on": []
+    },
+    "douyin_browse": {
+      "layer": "capability",
+      "path": "hard_skills/douyin_browse/SKILL.md",
+      "routable": false,
+      "depends_on": []
+    },
+    "xhs_interact": {
+      "layer": "capability",
+      "path": "hard_skills/xhs_interact/SKILL.md",
+      "routable": false,
+      "depends_on": []
+    },
+    "xhs_edit": {
+      "layer": "capability",
+      "path": "soft_skills/xhs_edit/SKILL.md",
+      "routable": false,
+      "depends_on": ["xhs_review_prompt"]
+    },
+    "xhs_publish": {
+      "layer": "capability",
+      "path": "hard_skills/xhs_publish/SKILL.md",
+      "routable": false,
+      "depends_on": []
+    },
+    "xhs_manage": {
+      "layer": "capability",
+      "path": "hard_skills/xhs_manage/SKILL.md",
+      "routable": false,
+      "depends_on": []
+    },
+    "personal_operating_method": {
+      "layer": "resource",
+      "path": "soft_skills/personal_operating_method/SKILL.md",
+      "routable": false,
+      "depends_on": []
+    },
+    "search_anywhere": {
+      "layer": "resource",
+      "path": "soft_skills/search_anywhere/SKILL.md",
+      "routable": false,
+      "depends_on": []
+    },
+    "xhs_review_prompt": {
+      "layer": "resource",
+      "path": "soft_skills/xhs_review_prompt/SKILL.md",
+      "routable": false,
+      "depends_on": []
+    },
+    "git_content_creation": {
+      "layer": "resource",
+      "path": "soft_skills/git_content_creation/SKILL.md",
+      "routable": false,
+      "depends_on": []
+    },
+    "commercial_ad_production": {
+      "layer": "resource",
+      "path": "soft_skills/commercial_ad_production/SKILL.md",
+      "routable": false,
+      "depends_on": []
+    }
+  }
+}

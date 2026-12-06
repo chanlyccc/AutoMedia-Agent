@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoMedia Studio</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="studio.css?v=playful-1">
+  <link rel="stylesheet" href="execution-feed.css?v=2">
+  <link rel="stylesheet" href="operations.css">
+  <link rel="stylesheet" href="journal.css">
+</head>
+<body>
+  <div id="app" data-studio-view="operations">
+      <header id="topbar">
+        <div class="brand-mark"><span>AM</span></div>
+        <div class="brand-copy">
+          <strong>AutoMedia</strong>
+          <small>持续观察，认真跟进</small>
+        </div>
+        <button id="setup-entry" class="setup-entry" type="button" title="检查平台登录状态">
+          <i></i><span>平台</span>
+        </button>
+        <div class="topbar-left">
+          <div id="session-list" class="tab-strip" role="tablist" aria-label="任务列表">
+            <button id="new-session-btn" class="tab-new-btn" title="新建任务" aria-label="新建任务">+</button>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <h1 id="session-title" class="sr-only">AutoMedia Studio</h1>
+          <span id="status-badge" class="badge">
+            <span class="status-dot"></span><span id="status-text">正在连接</span>
+          </span>
+        </div>
+      </header>
+
+    <nav class="studio-nav" aria-label="创作工作区">
+      <span class="nav-caption">工作区</span>
+      <button type="button" data-studio-nav="operations" aria-current="page"><span>◎</span>生活手记</button>
+      <button type="button" data-studio-nav="assets"><span>▧</span>素材桌<b id="studio-asset-count">0</b></button>
+      <button type="button" data-studio-nav="ideas"><span>✦</span>灵感</button>
+      <button type="button" data-studio-nav="rhythm"><span>◷</span>发布节奏</button>
+      <button type="button" data-studio-nav="scene"><span>⌂</span>小片场</button>
+    </nav>
+
+    <aside id="main" class="mission-dock" aria-label="任务对话">
+      <div id="chat-resizer" role="separator" tabindex="0" aria-label="调整对话高度，上下方向键调整" aria-orientation="horizontal" aria-valuemin="180" aria-valuemax="650" aria-valuenow="240"></div>
+      <div class="chat-heading">
+        <strong><i></i>对话</strong><span>补充信息，或交代一件事</span>
+        <button id="chat-search" type="button" aria-label="搜索对话">搜索</button>
+        <button id="chat-toggle" type="button" aria-expanded="false">展开对话 ↗</button>
+      </div>
+      <div id="search-bar" class="search-bar hidden">
+        <input id="search-input" type="text" placeholder="搜索对话…" aria-label="搜索对话">
+        <span id="search-count" class="search-count"></span>
+        <button id="search-prev" class="search-nav-btn" title="上一个">▲</button>
+        <button id="search-next" class="search-nav-btn" title="下一个">▼</button>
+        <button id="search-close" class="search-nav-btn" title="关闭">✕</button>
+      </div>
+
+      <section id="messages" class="empty">
+        <div class="empty-state">
+          <div class="empty-kicker">AutoMedia</div>
+          <div class="empty-title">今天想推进什么？</div>
+          <div class="empty-sub">给个目标，看它搜索、拆解，再把想法变成作品。</div>
+          <div class="starter-grid">
+            <button class="starter-card" data-prompt="调研小红书和抖音最近的内容趋势，持续看到没有新知识为止">
+              <span class="starter-icon">↗</span><strong>找近期趋势</strong><small>看看大家最近都在聊什么</small>
+            </button>
+            <button class="starter-card" data-prompt="分析我所在赛道的爆款内容，整理可复用的拍摄和文案方法">
+              <span class="starter-icon">✦</span><strong>拆解爆款</strong><small>学会高互动内容怎么做</small>
+            </button>
+            <button class="starter-card" data-prompt="检查当前任务目录的研究成果，告诉我学到了什么、还缺什么">
+              <span class="starter-icon">◎</span><strong>总结新发现</strong><small>用简单的话告诉我学到了什么</small>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div id="composer-wrap">
+        <div class="composer-label"><i></i> 和 Agent 说点什么</div>
+        <div id="composer">
+          <div id="image-previews" class="image-previews"></div>
+          <input id="media-input" type="file" accept="image/*,video/mp4,video/quicktime,video/webm" multiple hidden>
+          <textarea id="input" rows="1" aria-label="给 Agent 的任务" placeholder="交代任务，或补充你的想法…"></textarea>
+          <div class="composer-bottom">
+            <div class="composer-hints">
+              <button id="attach-btn" class="icon-btn ghost" title="上传图片或视频" aria-label="上传图片或视频">＋<span class="hint-label">素材</span></button>
+              <button id="settings-btn" class="icon-btn ghost" title="设置" aria-label="设置">⚙<span class="hint-label">设置</span></button>
+            </div>
+            <button id="send-btn" class="send-btn" title="发送" aria-label="发送任务">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14M13 6l6 6-6 6"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main id="agent-live" class="agent-world" aria-label="Agent 实时工作现场">
+      <header class="world-head">
+        <div>
+          <span class="live-eyebrow" id="studio-eyebrow">AUTOMEDIA / ON SET</span>
+          <h2 id="studio-view-title">你的创作小片场<span>来，开个好头。</span></h2>
+        </div>
+        <div class="world-actions">
+          <div id="platform-mini" class="platform-mini" aria-label="平台状态">
+            <span data-platform-mini="xiaohongshu">小红书<i></i></span>
+            <span data-platform-mini="douyin">抖音<i></i></span>
+          </div>
+          <span id="live-state" class="live-state idle"><i></i><span>待命中</span></span>
+        </div>
+      </header>
+
+      <section id="operations-panel" data-studio-panel="operations" hidden aria-label="账号运营工作台">
+        <section class="journal-hero" aria-label="角色与生活手记">
+          <div class="journal-cover">
+            <div class="journal-cover-top"><span>CHARACTER STUDY</span><span id="journal-edition">01</span></div>
+            <div class="journal-letter" aria-hidden="true">她<span>的<br>手<br>记</span></div>
+            <p>有自己的想法。<br>也愿意认真听你说。</p>
+            <button class="journal-cover-link" id="journal-character-open" type="button">翻开人物档案 ↗</button>
+          </div>
+          <div class="journal-intro">
+            <span class="journal-eyebrow">A LITTLE WORLD, GROWING EVERY DAY</span>
+            <h3>从容一点，<br>让日常有点意思。</h3>
+            <p id="journal-persona">正在读取她的角色档案…</p>
+            <div class="journal-tags" id="journal-tags"></div>
+            <div class="journal-pulse"><i></i><span id="journal-now">正在查看近况</span></div>
+            <div class="journal-actions">
+              <button class="btn primary" type="button" id="journal-goal">交给她一件事 ↗</button>
+              <button class="btn" type="button" id="journal-letter">留一句话</button>
+              <button class="btn" type="button" id="journal-appearance">打开形象册</button>
+            </div>
+          </div>
+        </section>
+        <section class="journal-shelf" aria-label="创作灵感">
+          <div><span class="journal-eyebrow">灵感书签</span><strong id="journal-idea-title">温柔，也可以有边界</strong>
+            <p id="journal-idea-text">把一句不好意思说出口的话，换一种得体的表达。</p></div>
+          <div class="journal-actions"><button class="btn" type="button" id="journal-shuffle">换一枚 ↻</button>
+            <button class="btn" type="button" id="journal-use">带入对话 ↗</button></div>
+        </section>
+        <section id="journal-recent" aria-label="最近手记">
+          <div class="ops-section-head"><div><span class="journal-eyebrow">RECENT PAGES</span><h3>最近翻过的几页</h3></div>
+            <div class="journal-filters" role="group" aria-label="手记筛选">
+              <button type="button" data-journal-filter="all" aria-pressed="true">全部</button>
+              <button type="button" data-journal-filter="runtime" aria-pressed="false">任务手记</button>
+              <button type="button" data-journal-filter="archive" aria-pressed="false">历史足迹</button>
+            </div></div>
+          <p id="journal-state" role="status">正在整理真实记录…</p>
+          <div id="journal-pages"></div>
+          <button type="button" class="btn" id="journal-more" hidden>再翻几页 ↓</button>
+        </section>
+        <dialog id="journal-dialog" aria-labelledby="journal-dialog-title">
+          <div class="journal-dialog-head"><h3 id="journal-dialog-title">手记</h3><button class="btn" type="button" id="journal-close">关闭</button></div>
+          <div id="journal-dialog-body"></div>
+        </dialog>
+        <details id="journal-album" class="journal-album">
+          <summary>形象册 <span id="journal-album-state">读取中</span></summary>
+          <p>基础参考与场景版本一起保存。生成成功后，新任务会使用新外貌版本。</p>
+          <div id="journal-portraits"></div>
+          <button class="btn" id="journal-generate" type="button">按当前人设生成新形象</button>
+          <p id="journal-generation-message" role="status"></p>
+        </details>
+        <section id="mind-panel" aria-label="持续目标">
+          <div class="ops-section-head"><h3>正在关注</h3><span id="mind-status" role="status">读取中</span></div>
+          <div id="mind-goals"></div>
+          <details class="ops-details" id="mind-compose">
+            <summary>交给她一个持续目标</summary>
+            <form id="mind-form">
+              <label for="mind-objective">希望推进什么？</label>
+              <textarea id="mind-objective" required maxlength="12000" rows="3" placeholder="描述目标与现有材料；她会自行安排下一步，并根据结果复盘。"></textarea>
+              <label for="mind-criteria">做到什么算完成？</label>
+              <textarea id="mind-criteria" required maxlength="4000" rows="2" placeholder="例如：产出一份有出处的比较，标清未验证内容。"></textarea>
+              <label class="ops-check"><input type="checkbox" id="mind-douyin">允许为这个目标浏览抖音（只读）</label>
+              <p class="ops-scope">默认可整理、写作和翻译。使用下方所选档案；平台发送仍受原有授权约束。</p>
+              <button class="btn primary" type="submit">开始跟进</button>
+            </form>
+          </details>
+        </section>
+        <section class="runtime-section" aria-label="统一角色与三域运行">
+          <details class="ops-details" id="journal-character">
+            <summary>统一角色 · <span id="rt-character-version">读取中</span></summary>
+            <p class="ops-scope">她的共同身份。保存外貌方向后，可到形象册直接生成；声音样本仍可单独设定。</p>
+            <form id="rt-character-form">
+              <label for="rt-persona">共同人设</label><textarea id="rt-persona" rows="3" maxlength="8000" placeholder="身份、性格、价值观；真实经历与虚构设定请区分"></textarea>
+              <div class="ops-fields">
+                <div><label for="rt-appearance">外貌</label><textarea id="rt-appearance" maxlength="4000" placeholder="尚未设定"></textarea>
+                  <label for="rt-appearance-path">参考图片本地路径</label><input id="rt-appearance-path" maxlength="2000">
+                  <label for="rt-appearance-source">图片来源与使用范围</label><input id="rt-appearance-source" maxlength="2000"></div>
+                <div><label for="rt-voice">声音</label><textarea id="rt-voice" maxlength="4000" placeholder="尚未设定"></textarea>
+                  <label for="rt-voice-path">声音样本本地路径</label><input id="rt-voice-path" maxlength="2000">
+                  <label for="rt-voice-source">声音来源与使用范围</label><input id="rt-voice-source" maxlength="2000"></div>
+              </div>
+              <div class="ops-form-foot"><button class="btn" id="rt-character-reload" type="button">读取最新角色</button>
+                <button class="btn primary" type="submit">保存共同角色</button></div>
+            </form>
+          </details>
+          <details class="ops-details"><summary>安排一次研究、写作或翻译</summary>
+          <form id="rt-job-form">
+            <label for="rt-kind">任务类型</label><select id="rt-kind"><option value="douyin_research">抖音只读研究 → 有依据的总结</option><option value="draft">本地文案 / 翻译 → 独立核对</option></select>
+            <label for="rt-objective">这次希望它完成什么？</label><textarea id="rt-objective" rows="2" maxlength="2000" required placeholder="例如：搜索AI工具，读两条真实视频，再总结可参考的表达方式"></textarea>
+            <p class="ops-scope">使用下方选中的账号档案和统一角色。研究由项目Agent执行；表达保留为本地草稿。微信、QQ尚未接入。</p>
+            <button class="btn primary" type="submit">开始任务 ↗</button>
+          </form>
+          </details>
+          <p id="rt-message" role="status" aria-live="polite"></p>
+          <details class="ops-details runtime-section" id="content-panel">
+            <summary>内容母稿与发布</summary>
+            <p id="content-status" class="ops-scope"></p>
+            <details class="ops-details" id="content-create"><summary>准备新母稿</summary>
+            <form id="content-form" class="mind-signal">
+              <label for="content-objective">这篇内容要表达什么？</label>
+              <textarea id="content-objective" required maxlength="8000" rows="2"></textarea>
+              <label for="content-images">图片绝对路径（每行一张，按发布顺序）</label>
+              <textarea id="content-images" required rows="3"></textarea>
+              <label for="content-source">图片来源与使用说明</label>
+              <textarea id="content-source" required maxlength="4000" rows="2"></textarea>
+              <label for="content-facts">可使用的事实材料</label>
+              <textarea id="content-facts" required maxlength="6000" rows="3"></textarea>
+              <label for="content-reference">事实材料来源</label>
+              <input id="content-reference" required maxlength="2000">
+              <p class="ops-scope">沿用选中的账号档案和共同角色。先形成母稿并独立核对图片与文案；发布始终仅自己可见。</p>
+              <button type="submit" class="btn">准备母稿</button>
+            </form>
+            </details>
+            <p id="content-notice" role="status" aria-live="polite"></p>
+            <div id="content-list"></div>
+          </details>
+          <details class="ops-details runtime-section" id="messages-panel">
+            <summary>消息与跟进</summary>
+            <p id="msg-status" class="ops-scope">读取消息状态</p>
+            <details class="ops-details" id="msg-contact-create">
+              <summary>添加本地联系人备注</summary>
+              <form id="msg-contact-form" class="mind-signal">
+                <label for="msg-platform">平台</label>
+                <select id="msg-platform"><option value="wechat">微信</option><option value="qq">QQ</option></select>
+                <label for="msg-label">备注名称</label><input id="msg-label" required maxlength="200">
+                <label for="msg-owner">己方稳定标识</label><input id="msg-owner" required maxlength="200">
+                <label for="msg-peer">对方稳定标识</label><input id="msg-peer" required maxlength="200">
+                <p class="ops-scope">备注保存在本机。平台接入后仍需核验双方身份。</p>
+                <button class="btn" type="submit">保存联系人</button>
+              </form>
+            </details>
+            <section id="msg-import" hidden>
+              <label for="msg-contact">会话</label><select id="msg-contact"></select>
+              <details class="ops-details"><summary>已导入消息</summary><div id="msg-history"></div></details>
+              <form id="msg-import-form" class="mind-signal">
+                <label for="msg-content">导入对方原文</label>
+                <textarea id="msg-content" required maxlength="12000" rows="3"></textarea>
+                <button class="btn" type="submit">导入消息</button>
+              </form>
+              <form id="msg-reply-form" class="mind-signal">
+                <label for="msg-instruction">如何回复或翻译？</label>
+                <textarea id="msg-instruction" required maxlength="4000" rows="2">根据会话准备简洁回复，保留未知项，不自行承诺。</textarea>
+                <button class="btn" type="submit">准备本地回复</button>
+              </form>
+            </section>
+            <p id="msg-notice" role="status" aria-live="polite"></p>
+            <p id="msg-empty" class="ops-scope">还没有待审阅的回复。</p>
+            <div id="msg-outbox"></div>
+            <div id="msg-promises"></div>
+          </details>
+          <details class="ops-details"><summary>工作记录与结果</summary>
+          <div class="ops-section-head"><h3>最近的工作</h3><button id="rt-refresh" class="btn" type="button">刷新</button></div>
+          <div id="rt-jobs"></div>
+          </details>
+        </section>
+        <details class="ops-details"><summary>账号档案与长期记忆</summary>
+        <div class="ops-account-bar">
+          <label for="ops-account">账号档案</label><select id="ops-account"><option value="">请先创建档案</option></select>
+          <button id="ops-new-toggle" class="btn" type="button" aria-expanded="false">＋ 新建档案</button>
+          <span id="ops-version">各档案独立保存</span>
+        </div>
+        <form id="ops-new-form" class="ops-inline-form" hidden>
+          <label for="ops-name">档案名称</label><input id="ops-name" maxlength="80" required placeholder="给这个账号起个名字">
+          <button class="btn primary" type="submit">创建</button>
+        </form>
+        <p id="ops-message" role="status" aria-live="polite"></p>
+        <div id="ops-empty" class="ops-empty">
+          <span>◎</span><h3>从一个账号档案开始</h3>
+          <p>赛道、人设和经历由你定义。先填最重要的部分，缺少的资料会在计划里提醒你。</p>
+          <button id="ops-empty-create" type="button" class="btn primary">建立我的档案 ↗</button>
+        </div>
+        <div id="ops-workspace" hidden>
+          <p class="ops-scope">这是本机运营档案，平台身份需在发布前另行核对。这里生成的计划不会自动发布或回复。</p>
+          <div class="ops-tabs" role="tablist" aria-label="运营模块">
+            <button id="ops-tab-profile" type="button" role="tab" aria-selected="true" aria-controls="ops-pane-profile" data-ops-tab="profile">01 · 我是谁</button>
+            <button id="ops-tab-memory" type="button" role="tab" aria-selected="false" aria-controls="ops-pane-memory" data-ops-tab="memory" tabindex="-1">02 · 我记得</button>
+            <button id="ops-tab-plan" type="button" role="tab" aria-selected="false" aria-controls="ops-pane-plan" data-ops-tab="plan" tabindex="-1">03 · 接下来</button>
+          </div>
+          <section id="ops-pane-profile" role="tabpanel" aria-labelledby="ops-tab-profile">
+            <div class="ops-section-head"><div><h3>账号的底色</h3><p>锁定项保护 AI 更新；你始终可以修改。当前版本的 AI 只生成计划建议。</p></div>
+              <button id="ops-reload" class="btn" type="button">读取最新档案（替换表单）</button></div>
+            <form id="ops-profile-form">
+              <div id="ops-fields" class="ops-fields"></div>
+              <div class="ops-form-foot"><span id="ops-dirty">所有修改已保存</span><button id="ops-save" type="submit" class="btn primary">保存人设</button></div>
+            </form>
+            <details class="ops-details"><summary>查看版本记录</summary><div id="ops-history"></div></details>
+          </section>
+          <section id="ops-pane-memory" role="tabpanel" aria-labelledby="ops-tab-memory" hidden>
+            <div class="ops-memory-layout">
+              <form id="ops-memory-form" class="ops-memory-compose">
+                <h3>留下一条有出处的记忆</h3>
+                <label for="ops-kind">类型</label><select id="ops-kind"><option value="experience">真实经历 · 我确实做过</option><option value="observation">观察记录 · 数据与反馈</option><option value="hypothesis">待验证假设 · 还需证据</option></select>
+                <label for="ops-memory-content">内容</label><textarea id="ops-memory-content" rows="5" maxlength="4000" required placeholder="发生了什么？保留具体细节，也标出不确定的部分。"></textarea>
+                <label for="ops-source">来源说明</label><input id="ops-source" maxlength="1000" required placeholder="本人记录、原始链接或素材文件说明">
+                <label for="ops-occurred">发生时间</label><input id="ops-occurred" maxlength="100" required placeholder="例如 2026-10-29 下午；不确定可写明">
+                <label for="ops-expiry">有效至（可选）</label><input id="ops-expiry" type="datetime-local">
+                <p>经历不会自动过期；价格、活动等动态信息可以设置有效期。来源说明会一起交给模型。</p>
+                <button type="submit" class="btn primary">存入记忆</button>
+              </form>
+              <div class="ops-memory-library"><form id="ops-search-form" class="ops-search">
+                <label class="sr-only" for="ops-search">搜索记忆</label><input id="ops-search" maxlength="200" placeholder="搜索内容或来源">
+                <button type="submit" class="btn">查找</button></form>
+                <label class="ops-check"><input id="ops-show-inactive" type="checkbox">显示已撤回与过期记录</label>
+                <div id="ops-memories"></div>
+              </div>
+            </div>
+          </section>
+          <section id="ops-pane-plan" role="tabpanel" aria-labelledby="ops-tab-plan" hidden>
+            <form id="ops-plan-form">
+              <label for="ops-objective">这一轮，想推进什么？</label>
+              <textarea id="ops-objective" rows="3" maxlength="2000" required placeholder="例如：根据我已有的素材安排下一篇，并说明还缺哪些信息。"></textarea>
+              <div class="ops-plan-controls"><label for="ops-memory-query">相关记忆关键词（可选）<input id="ops-memory-query" maxlength="200" placeholder="留空则读取最近30条有效记忆"></label>
+                <button id="ops-generate" type="submit" class="btn primary">并行生成运营计划 ↗</button></div>
+              <p class="ops-scope">内容策划 ＋ 运营分析 → 独立核对。分析依据为你录入的资料，尚未接入平台指标采集。</p>
+            </form>
+            <div class="ops-section-head"><h3>计划与进展</h3><button id="ops-refresh-plans" type="button" class="btn">刷新记录</button></div>
+            <div id="ops-plans"></div>
+          </section>
+        </div>
+        </details>
+      </section>
+
+      <section class="studio-scene" data-studio-panel="scene" aria-label="可交互的 Agent 工作场景">
+        <div class="scene-floor" id="scene-floor" data-phase="idle" data-status="idle">
+          <div class="scene-label">AM STUDIO <span>01</span></div>
+          <div class="scene-window"><i></i><i></i><i></i><i></i></div>
+          <div class="scene-path" aria-hidden="true"></div>
+          <button type="button" class="station station-research" data-station="research"><span class="station-art"><i></i><b>↗</b></span><strong>观察台</strong><small>搜索 · 看内容</small></button>
+          <button type="button" class="station station-create" data-station="create"><span class="station-art"><i></i><b>✳</b></span><strong>制作桌</strong><small>素材 · 文案</small></button>
+          <button type="button" class="station station-publish" data-station="publish"><span class="station-art"><i></i><b>✓</b></span><strong>出片口</strong><small>核对 · 发布</small></button>
+          <button type="button" id="studio-agent" class="studio-agent" aria-label="查看 Agent 当前动作">
+            <span class="agent-bubble" id="agent-bubble">等你喊开拍</span>
+            <span class="mascot"><i class="mascot-antenna"></i><span class="mascot-face"><i></i><i></i><b></b></span><span class="mascot-body">am</span><i class="mascot-feet"></i></span>
+          </button>
+          <span class="scene-plant" aria-hidden="true">✳<i></i></span>
+          <span class="scene-rug" aria-hidden="true">MAKE SOMETHING GOOD</span>
+          <button id="motion-toggle" type="button" aria-pressed="false">暂停动效</button>
+        </div>
+        <aside class="scene-director">
+          <span class="card-kicker">导演席</span><h3 id="station-title">一人，也能有个片场。</h3>
+          <p id="station-copy">点点工作台，看看每个阶段做什么。Agent 开始任务后，会跟着真实进度走。</p>
+          <div class="scene-state"><i></i><span id="studio-current">待命 · 等待任务</span></div>
+          <button type="button" id="station-action">去灵感区找个开场 ↗</button>
+          <div class="scene-shelf"><span>桌上有</span><strong id="scene-materials">0 个工作对象</strong><small>真实素材、参考帖和文稿</small></div>
+        </aside>
+      </section>
+
+      <section class="agent-hero" data-studio-panel="scene">
+        <div class="agent-presence">
+          <div class="agent-halo halo-one"></div>
+          <div class="agent-halo halo-two"></div>
+          <div class="agent-core">
+            <span class="core-eye"></span><span class="core-eye"></span>
+            <div class="core-wave"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <span class="orbit-node node-xhs">RED</span>
+          <span class="orbit-node node-dy">DY</span>
+        </div>
+        <div class="agent-narration">
+          <span class="narration-kicker">它现在</span>
+          <h3 id="activity-title">等你安排任务</h3>
+          <p id="activity-detail">下达一个目标后，你会在这里看到它搜索、浏览和学习的全过程。</p>
+          <div class="thinking-line"><i></i><span id="agent-thought">准备好替你逛遍内容平台</span></div>
+        </div>
+        <div class="session-score">
+          <span>本轮进度</span>
+          <strong id="journey-percent">0%</strong>
+          <div><i id="journey-bar"></i></div>
+        </div>
+      </section>
+
+      <nav id="task-pipeline" class="task-pipeline" aria-label="任务阶段" data-studio-panel="scene assets">
+        <span class="pipeline-empty">任务开始后，这里会显示从准备到交付的每一步</span>
+      </nav>
+
+      <section class="live-browser-wall" data-studio-panel="scene">
+        <div class="wall-head">
+          <div><span class="card-kicker">LIVE BROWSER WALL</span><h3>它同时在看的页面</h3></div>
+          <div class="wall-controls">
+            <button class="wall-layout active" data-wall-layout="auto" type="button">自动</button>
+            <button class="wall-layout" data-wall-layout="grid" type="button">平铺</button>
+            <span id="wall-count">0 个窗口</span>
+          </div>
+        </div>
+        <div id="browser-wall" class="browser-wall empty">
+          <div class="wall-empty"><i></i><strong>浏览器画面会出现在这里</strong><span>小红书、抖音和普通网页可以同时展示</span></div>
+        </div>
+      </section>
+
+      <section class="asset-tools" data-studio-panel="assets">
+        <div><strong>把过程摊在桌上</strong><span>点选素材，留住值得复用的版本。</span></div>
+        <label>筛选<input id="asset-filter" type="search" placeholder="标题、类型、关键词" aria-label="筛选工作区素材"></label>
+        <span id="asset-filter-result" role="status"></span>
+      </section>
+      <section class="creative-workbench" data-studio-panel="assets">
+        <div class="focus-workspace">
+          <div class="focus-toolbar">
+            <div>
+              <span id="focus-role" class="focus-role">CURRENT OBJECT</span>
+              <strong id="focus-title">当前工作对象</strong>
+            </div>
+            <button id="focus-open" class="focus-open hidden" type="button">查看原帖 ↗</button>
+          </div>
+          <div id="focus-stage" class="focus-stage empty">
+            <div class="focus-placeholder">
+              <div class="focus-shapes"><i></i><i></i><i></i></div>
+              <strong>中间过程会出现在这里</strong>
+              <span>参考帖子、原始素材、改图版本和待发布内容都会自动汇集</span>
+            </div>
+          </div>
+          <div id="focus-caption" class="focus-caption">
+            <span>等待任务</span><p>Agent 一有新的工作对象，这里会自动切换。</p>
+          </div>
+        </div>
+
+        <aside class="asset-rail" aria-label="任务中间产物">
+          <div class="asset-tabs" role="tablist">
+            <button class="asset-tab active" data-workspace-tab="references" type="button">参考帖 <b id="reference-count">0</b></button>
+            <button class="asset-tab" data-workspace-tab="assets" type="button">素材版本 <b id="asset-count">0</b></button>
+            <button class="asset-tab" data-workspace-tab="documents" type="button">文案/报告 <b id="document-count">0</b></button>
+          </div>
+          <div id="reference-gallery" class="asset-gallery active" data-workspace-panel="references">
+            <div class="gallery-empty">Agent 浏览和分析过的帖子会留在这里</div>
+          </div>
+          <div id="asset-gallery" class="asset-gallery" data-workspace-panel="assets">
+            <div class="gallery-empty">原图、改图版本和待发布素材会留在这里</div>
+          </div>
+          <div id="document-gallery" class="asset-gallery document-gallery" data-workspace-panel="documents">
+            <div class="gallery-empty">文案草稿、标签和研究报告会留在这里</div>
+          </div>
+        </aside>
+      </section>
+
+      <section id="draft-preview" class="draft-preview hidden" data-studio-panel="assets">
+        <div class="draft-status"><i></i><span>发布准备中</span></div>
+        <div class="draft-copy">
+          <span>准备发布的小红书笔记</span>
+          <h3 id="draft-title">标题还在生成</h3>
+          <p id="draft-desc">正文将在这里实时出现。</p>
+          <div id="draft-tags" class="draft-tags"></div>
+        </div>
+        <div class="draft-meta">
+          <span id="draft-visibility">等待确认可见范围</span>
+          <strong id="draft-image-count">0 张图</strong>
+        </div>
+      </section>
+
+      <div class="world-bottom" data-studio-panel="scene">
+        <section class="journey-card">
+          <div class="card-head">
+            <div><span class="card-kicker">WORKING STORY</span><h3>它刚刚做了什么</h3></div>
+            <span class="story-live"><i></i> 实时更新</span>
+          </div>
+          <div id="activity-timeline" class="activity-timeline">
+            <div class="timeline-empty">开始任务后，这里会像故事一样记录每一步</div>
+          </div>
+        </section>
+        <section class="learning-card compact-learning">
+          <div class="card-head">
+            <div><span class="card-kicker">WHAT CHANGED</span><h3>这一步带来了什么</h3></div>
+            <span id="knowledge-count" class="soft-count">0 条新发现</span>
+          </div>
+          <div id="knowledge-list" class="knowledge-list">
+            <div class="knowledge-empty"><span>✦</span><strong>等待新的发现</strong><small>新洞察和修改理由会出现在这里</small></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="browser-strip" data-studio-panel="scene">
+        <div class="browser-strip-head"><span>Agent 当前打开的页面</span><b id="browser-count">0 个页面</b></div>
+        <div id="browser-lens" class="browser-lens compact">
+          <div class="lens-empty"><strong>暂时没有平台页面</strong></div>
+        </div>
+      </section>
+
+      <section class="ideas-layout" data-studio-panel="ideas" hidden>
+        <article class="idea-machine">
+          <span class="card-kicker">A LITTLE SPARK</span><h3>给想法转一下。</h3>
+          <p>选个方向，拼一个开场。接下来怎么拍，由你决定。</p>
+          <div class="idea-selects">
+            <label>内容方向<select id="idea-topic"><option>生活方式</option><option>AI 工具</option><option>美食探店</option><option>运动减脂</option><option>旅行记录</option></select></label>
+            <label>作品形式<select id="idea-format"><option>图文笔记</option><option>高节奏短视频</option><option>长文</option><option>播客</option></select></label>
+            <label>切入角度<select id="idea-angle"><option>亲测前后对比</option><option>三个意外发现</option><option>误区拆解</option><option>跟我做一次</option><option>一段小故事</option></select></label>
+          </div>
+          <div class="idea-ticket" id="idea-ticket"><span>YOUR NEXT TAKE</span><h4 id="idea-title">生活方式 × 亲测前后对比</h4><p id="idea-preview"></p><b>✦</b></div>
+          <div class="idea-actions"><button id="idea-shuffle" type="button">↻ 随机抽一张</button><button id="idea-use" type="button">带到对话舱 ↘</button></div>
+          <small>只放入输入框，按发送后 Agent 才会开始。</small>
+        </article>
+        <aside class="studio-notes">
+          <span class="card-kicker">KEEP THE GOOD BITS</span><h3>我的导演便笺</h3>
+          <p>拍法、灵光一闪，或者下次想试的事。</p>
+          <label class="sr-only" for="studio-note">个人创作便笺</label>
+          <textarea id="studio-note" placeholder="比如：保留原片节奏，换角色和背景；压缩移动和等待，让反馈更密…"></textarea>
+          <div><span id="note-status" role="status">保存在当前浏览器</span><button id="note-save" type="button">保存便笺</button></div>
+        </aside>
+      </section>
+
+      <section class="rhythm-layout" data-studio-panel="rhythm" hidden>
+        <article class="rhythm-card">
+          <span class="card-kicker">CREATE MORE / PUBLISH SLOWLY</span><h3>给发布留一点呼吸。</h3>
+          <p id="rhythm-status" role="status">正在读取测试节奏…</p>
+          <div class="quota-head"><strong>发布节奏与近期记录</strong><span id="quota-count">—</span></div>
+          <div class="quota-dots" id="quota-dots"></div>
+          <div class="rhythm-stats"><div><span>每日发布次数</span><strong id="publish-quota">—</strong></div><div><span>下次可发布</span><strong id="rhythm-next">—</strong></div><div><span>两次发帖间隔</span><strong id="rhythm-interval">—</strong></div></div>
+          <div class="rhythm-account"><span>测试账号</span><strong id="rhythm-account">等待核对</strong><p id="rhythm-account-detail"></p></div>
+          <small id="rhythm-policy">不设每日次数上限；两次发帖间隔约10分钟。</small>
+          <button id="rhythm-refresh" type="button">刷新节奏</button>
+        </article>
+        <aside class="queue-card"><div><span class="card-kicker">WAITING IN THE WINGS</span><h3>候场作品 <b id="studio-queue-count">0</b></h3></div><p id="queue-status">正在读取队列…</p><div id="studio-queue"></div></aside>
+      </section>
+      <div id="studio-toast" role="status" class="studio-toast" hidden></div>
+
+      <div class="friendly-metrics telemetry-hidden" aria-hidden="true">
+        <strong id="convergence-status">等待出发</strong><span id="convergence-copy"></span>
+        <div><strong id="metric-search">0/2</strong><i><b id="bar-search"></b></i></div>
+        <div><strong id="metric-read">0/5</strong><i><b id="bar-read"></b></i></div>
+        <div><strong id="metric-nonew">0/5</strong><i><b id="bar-nonew"></b></i></div>
+        <div><strong id="metric-media">0</strong><i><b id="bar-media"></b></i></div>
+      </div>
+    </main>
+
+    <div id="setup-gate" class="setup-gate" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+      <div class="setup-panel">
+        <button id="setup-close" class="setup-close" type="button" aria-label="稍后设置">×</button>
+        <div class="setup-badge">开工前准备 · 约 1 分钟</div>
+        <h2 id="setup-title">先让 Agent 认得你的账号</h2>
+        <p class="setup-lead">Agent 需要在已经登录的平台页面中浏览和工作。账号密码只留在浏览器里，Studio 不会保存。</p>
+        <div class="platform-checks">
+          <article class="platform-check xhs" data-platform-card="xiaohongshu">
+            <div class="platform-logo">小红书</div>
+            <div class="platform-copy">
+              <strong>小红书</strong><span data-platform-detail>正在检查浏览器…</span>
+            </div>
+            <span class="platform-state checking" data-platform-state>检查中</span>
+            <button class="platform-open" type="button" data-platform-open="xiaohongshu">打开并登录</button>
+          </article>
+          <article class="platform-check douyin" data-platform-card="douyin">
+            <div class="platform-logo">抖音</div>
+            <div class="platform-copy">
+              <strong>抖音</strong><span data-platform-detail>正在检查浏览器…</span>
+            </div>
+            <span class="platform-state checking" data-platform-state>检查中</span>
+            <button class="platform-open" type="button" data-platform-open="douyin">打开并登录</button>
+          </article>
+        </div>
+        <div class="privacy-note"><span>✓</span><p><strong>登录由你亲自完成</strong><br>Agent 只读取已登录页面，不接触也不存储密码。</p></div>
+        <div class="setup-actions">
+          <button id="setup-refresh" class="btn ghost" type="button">我已登录，重新检查</button>
+          <button id="setup-continue" class="btn primary" type="button">开始使用</button>
+        </div>
+        <small id="setup-hint">建议两个平台都显示“已就绪”后再开始跨平台任务。</small>
+      </div>
+    </div>
+
+    <div id="settings-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-body">
+        <div class="modal-header"><h2>设置</h2><button class="icon-btn ghost" id="close-settings">✕</button></div>
+        <div class="modal-content">
+          <div class="form-row"><label for="cfg-llm">模型</label><select id="cfg-llm"><option value="0">默认 / 自动</option></select><small>选择 Agent 使用的大模型。</small></div>
+          <div class="form-row"><label>API 配置</label><div class="btn-row"><button class="btn" id="open-mykey">打开 config.json</button></div><small>模型 API Key 保存在本机配置中。</small></div>
+        </div>
+        <div class="modal-footer"><button class="btn ghost" id="cancel-settings">取消</button><button class="btn primary" id="save-settings">保存</button></div>
+      </div>
+    </div>
+
+    <div id="error-banner" class="error-banner hidden">
+      <span id="error-text"></span><button class="icon-btn ghost" id="error-action"></button><button class="icon-btn ghost" id="error-dismiss">✕</button>
+    </div>
+    <div id="drop-overlay" class="drop-overlay hidden">
+      <div><strong>把素材放到这里</strong><span>支持图片、MP4、MOV 和 WebM，单文件最大 500MB</span></div>
+    </div>
+  </div>
+
+  <script src="vendor/marked.min.js"></script>
+  <script src="ga-web.js?v=studio-1"></script>
+  <script src="execution-feed.js?v=2"></script>
+  <script src="app.js?v=execution-2"></script>
+  <script src="studio.js?v=playful-1"></script>
+  <script src="operations.js"></script>
+  <script src="runtime.js"></script>
+  <script src="mind.js"></script>
+  <script src="messages.js"></script>
+  <script src="content.js"></script>
+  <script src="journal.js"></script>
+</body>
+</html>

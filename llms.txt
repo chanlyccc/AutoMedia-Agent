@@ -1,0 +1,14 @@
+# AutoMedia Agent
+
+> Local-first AI workspace for Xiaohongshu (RedNote) browser research, multimodal content creation, and controlled publishing. AutoMedia Agent uses Python, Chrome, and Volcano Ark model endpoints.
+
+AutoMedia runs its Studio on localhost. It can search and read Xiaohongshu posts, collect source-linked research, and prepare content. Browser actions require a connected Chrome session. Model configuration uses one Ark API key by default. Platform writes have separate account and submission checks.
+
+## Project documentation
+
+- [README and quick start](https://github.com/chanlyccc/AutoMedia-Agent/blob/main/README.md): Installation, single-key setup, and a read-only research example.
+- [Installation and troubleshooting](https://github.com/chanlyccc/AutoMedia-Agent/blob/main/docs/installation_zh.md): Model IDs, Chrome accessibility, and the Chrome extension bridge.
+- [Capability matrix](https://github.com/chanlyccc/AutoMedia-Agent/blob/main/docs/CAPABILITY_MATRIX.md): Supported, historically verified, and unverified workflows.
+- [Project structure](https://github.com/chanlyccc/AutoMedia-Agent/blob/main/docs/PROJECT_STRUCTURE.md): Python modules, browser adapters, local settings, and skills.
+- [Configuration example](https://github.com/chanlyccc/AutoMedia-Agent/blob/main/config.example.json): Blank API key and example model IDs.
+- [License and attribution](https://github.com/chanlyccc/AutoMedia-Agent/blob/main/docs/PROJECT_SOURCES.md): GenericAgent and other upstream sources.

@@ -1,0 +1,1281 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_publish_content",
+      "description": "仅供已排队的三域母稿发布任务使用。从冻结母稿取出文案、图片和账号，仅self，一次提交并独立回读。不接受修改内容或权限。",
+      "parameters": {
+        "type": "object",
+        "properties": {"content_id": {"type": "string"}},
+        "required": ["content_id"],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "douyin_browse",
+      "description": "抖音专用浏览读取：复用已连接Chrome，支持status/feed/search/read/open/next，以及resume恢复明确的长时间无操作暂停。固定浏览动作，无互动/发布，无Cookie或私有API。先读douyin_browse技能。视频语义仍须analyze_media确认。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "action": {"type": "string", "enum": ["status", "feed", "search", "read", "open", "next", "resume"]},
+          "tab_id": {"type": "string", "description": "实际抖音标签ID；多个抖音页时必填"},
+          "keyword": {"type": "string", "description": "search所需关键词，1–100字符"},
+          "url": {"type": "string", "description": "open所需实际来源的https://www.douyin.com/video/数字 或modal_id链接"},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 20, "default": 6},
+          "capture": {"type": "boolean", "description": "status/read可选，保存当前页截图用于控件诊断；截图不代表理解视频"},
+          "expected_url": {"type": "string", "description": "上一次观察完整url，变化时停止动作"}
+        },
+        "required": ["action"],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "analyze_media",
+      "description": "多模态图片/视频分析：解析实际画面、可见文字、节奏与剪辑；音频结论取决于真实音轨及模型输入能力。视频优先Files API上传并采样，不保证逐帧覆盖。三域抖音任务用video_url=current引用本任务刚观察的视频，无需复述长播放链接。凡对媒体内容下结论，必须有本工具成功回执；标题、点赞数和评论不能代替媒体证据。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "需要分析的图片 URL 或本地绝对路径列表（任意平台，支持多图）。"
+          },
+          "video_url": {
+            "type": "string",
+            "description": "视频地址或三域抖音任务的current引用。三域研究须先douyin_browse观察，再传current；工具固定使用原始已观察播放源，拒绝猜测链接、旧网络记录和私有状态取流。普通任务支持真实流或详情页解析。超过512MB的本地视频可制作审查代理。partial/error/no_media_source不能当成理解成功；visual_track_only无音频证据，video_with_audio_track不等于独立逐字转写核实。"
+          },
+          "title": {
+            "type": "string",
+            "description": "可选：内容标题，作为辅助上下文。"
+          },
+          "content": {
+            "type": "string",
+            "description": "可选：文字描述/正文，作为辅助上下文。"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "发送给模型的分析指令。例如：'看完整段视频，告诉我这个博主是怎么拍的、讲了什么、节奏怎么安排的，总结可复用的拍法'。"
+          }
+        },
+        "required": [
+          "images",
+          "prompt"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "record_research_delta",
+      "description": "深读每一条研究样本后记录它是否给现有报告带来了新知识或修正。必须按真实样本逐条记录，重复样本不能重复计数。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "description": "样本唯一 ID 或稳定 URL"
+          },
+          "platform": {
+            "type": "string",
+            "description": "样本平台，如 xiaohongshu、douyin、bilibili、web"
+          },
+          "has_new": {
+            "type": "boolean",
+            "description": "是否产生了真正的新知识、修正或矛盾"
+          },
+          "new_points": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "本样本新增的知识点；没有则传空数组"
+          },
+          "revised_points": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "本样本修正或推翻的既有结论；没有则传空数组"
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "支撑增量判断的来源引用"
+          }
+        },
+        "required": [
+          "item_id",
+          "platform",
+          "has_new",
+          "new_points",
+          "revised_points"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "code_run",
+      "description": "Code executor. Prefer python. Multi-call OK, use script param. Reply code block is executed if no script arg; prefer for single call to avoid escaping. No hardcoding bulk data",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "script": {
+            "type": "string",
+            "description": "[Mutually exclusive] NEVER use this param when use reply code block."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "python",
+              "powershell"
+            ],
+            "description": "Code type",
+            "default": "python"
+          },
+          "timeout": {
+            "type": "integer",
+            "description": "in seconds",
+            "default": 60
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Working directory, defaults to cwd"
+          },
+          "inline_eval": {
+            "type": "boolean",
+            "description": "DO NOT USE except explicitly specified."
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "file_read",
+      "description": "Read file. Read before modify for latest context and line numbers",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Relative or absolute"
+          },
+          "start": {
+            "type": "integer",
+            "description": "Start line number (1-based)"
+          },
+          "count": {
+            "type": "integer",
+            "description": "Number of lines to read",
+            "default": 200
+          },
+          "keyword": {
+            "type": "string",
+            "description": "[Optional] If provided, returns first match (case-insensitive) with context"
+          },
+          "show_linenos": {
+            "type": "boolean",
+            "description": "Show line numbers",
+            "default": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "file_patch",
+      "description": "Replace unique old_content with new_content. Exact match required (whitespace/indentation). On failure, file_read to recheck",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File path"
+          },
+          "old_content": {
+            "type": "string",
+            "description": "Original text block to replace (must be unique)"
+          },
+          "new_content": {
+            "type": "string",
+            "description": "New content. Supports {{file:path:startLine:endLine}} to ref file lines, auto-expanded"
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "file_write",
+      "description": "Create/overwrite/append files. HUGE edits ONLY. Supports {{file:path:startLine:endLine}}, auto-expanded",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File path"
+          },
+          "content": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "overwrite",
+              "append",
+              "prepend"
+            ],
+            "description": "Write mode",
+            "default": "overwrite"
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "update_working_checkpoint",
+      "description": "Short-term working notepad, auto-injected each turn to prevent info loss in long tasks. Call during early/mid stages, not at end. When: (1) after reading SOP, store user needs & key constraints (skip for simple 1-2 step tasks); (2) before subtask switch or context flush; (3) after repeated failures, re-read SOP and must store new findings; (4) on new task, update content, clear old progress but keep valid constraints.\n\nDon't call: simple tasks (1-2 steps), task completed (use long-term memory tool)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "key_info": {
+            "type": "string",
+            "description": "Replaces current notepad (<200 tokens). Incremental update: review existing, keep valid, add/remove/modify. Store: pitfalls, user requirements, key params/findings, file paths, progress, next steps. Don't store: ephemeral info, obvious context, old task info when user switched tasks. Prefer over-updating over losing key info"
+          },
+          "related_sop": {
+            "type": "string",
+            "description": "Related SOP names, tips for further re-read"
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "ask_user",
+      "description": "Interrupt task to ask user when needing decisions, extra info, or facing unresolvable blockers",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "Question for the user"
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional quick-select choices for the user"
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "web_scan",
+      "description": "Get simplified HTML and tab list. Removes hidden/floating/covered elements. Call after switching pages",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "tabs_only": {
+            "type": "boolean",
+            "description": "Show tab list only, no HTML"
+          },
+          "switch_tab_id": {
+            "type": "string",
+            "description": "[Optional] Tab ID to switch to"
+          },
+          "text_only": {
+            "type": "boolean",
+            "description": "Plain text only, no HTML"
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "web_execute_js",
+      "description": "Execute JS. Multi-call OK with different switch_tab_id. No guessing. Act accurately to reduce web_scan calls. Execute JS in ```javascript blocks if no script arg, prefer to avoid escaping",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "script": {
+            "type": "string",
+            "description": "[Mutually exclusive] JS code or script path. NEVER use this param when use reply code block"
+          },
+          "save_to_file": {
+            "type": "string",
+            "description": "file path; **only** for long result"
+          },
+          "no_monitor": {
+            "type": "boolean",
+            "description": "Skip page change monitoring, saves 2-3s. Only for reads, not for page actions"
+          },
+          "switch_tab_id": {
+            "type": "string",
+            "description": "[Optional] Tab ID to switch to before executing"
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_task_init",
+      "description": "Create a debug workspace tasks/<ts>_<slug>/ for this xhs session, copy the user image into it, return task_dir. Subsequent intermediate artifacts (dish_info.json, viral_refs/, edited images, annotated.png) should be saved here for the user to inspect later. Archival only, NOT a strict-flow gate.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "user_request": {
+            "type": "string",
+            "description": "Raw user request (used for naming the workspace)"
+          },
+          "image": {
+            "type": "string",
+            "description": "[Optional] Local image path, auto-copied into workspace"
+          }
+        },
+        "required": [
+          "user_request"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_identify_dish",
+      "description": "Use Doubao VLM to identify the dish. Returns {dish_name, category, search_keywords, confidence}. Result auto-saved to task_dir/dish_info.json. Pass search_keywords[0] to xhs_search_viral.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "image": {
+            "type": "string",
+            "description": "Local image path"
+          }
+        },
+        "required": [
+          "image"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_search_viral",
+      "description": "Navigate to Xiaohongshu search page + scrape top N note covers → download to task_dir/viral_refs/ → return {reference_images: [local paths]} for xhs_image_review.\nXiaohongshu's default sort is good enough; this tool does navigate + scrape + download in a single call.\nfetch_content (default 3): realClick top N cards into mask overlays to also grab body text + tags into viral_meta.json[covers[i].content] — required for caption writing.\nRequires CDP-bridged Chrome with xiaohongshu.com logged in.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "description": "Search keyword (optional when skip_navigate=true)"
+          },
+          "top_n": {
+            "type": "integer",
+            "description": "Cover count (default 10, recommend 8-15)",
+            "default": 10
+          },
+          "skip_navigate": {
+            "type": "boolean",
+            "description": "true=don't navigate, scrape current page (when already on target page)",
+            "default": false
+          },
+          "fetch_content": {
+            "type": "integer",
+            "description": "Scrape full body text + tags from top N notes (saved into viral_meta.json[covers[i].content]). Default 3 — required for caption writing. Pass 0 to explicitly skip",
+            "default": 3
+          }
+        },
+        "required": []
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_image_review",
+      "description": "分析一张小红书内容图片并返回 verdict（PASS|REWORK|REPHOTO）、问题、修图/重拍建议与标题方向。传入爆款参考图时额外输出 viral_patterns、gaps_vs_viral 和 roast；不传时执行单图诊断。完整流程见 skills/soft_skills/xhs_edit/SKILL.md。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "image": {
+            "type": "string",
+            "description": "Local path or public URL of the image"
+          },
+          "hint": {
+            "type": "string",
+            "description": "[Optional] Dish hint, e.g. 'Japanese ramen, main subject is noodles + chashu'"
+          },
+          "reference_images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "可选的同品类爆款封面路径或 URL；推荐 3-5 张，用于对比诊断。"
+          }
+        },
+        "required": [
+          "image"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_image_edit",
+      "description": "使用配置的图片编辑模型进行图生图编辑或批注，输入原图和明确的局部修改指令，返回本地结果路径。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "image": {
+            "type": "string",
+            "description": "Local path or public URL of the original image"
+          },
+          "edit_prompts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Chinese prompts. Beauty: ['提亮整体 +15%','主菜表面增加自然油光']  Annotation: ['用红色箭头在主菜上方标注：加蒸汽','右下角标注：加葱花']"
+          },
+          "save_path": {
+            "type": "string",
+            "description": "[Optional] Output path, default temp/image_review/edited_<ts>.png"
+          }
+        },
+        "required": [
+          "image",
+          "edit_prompts"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_image_generate",
+      "description": "使用配置的图片生成模型创建新图片，返回本地结果路径。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "description": "Chinese t2i prompt, the more concrete the better"
+          },
+          "size": {
+            "type": "string",
+            "description": "Size keyword '1K' / '2K' / '4K' or explicit dims like '2048x2048'",
+            "default": "2K"
+          },
+          "save_path": {
+            "type": "string",
+            "description": "[Optional] Output path, default temp/image_review/generated_<ts>.png"
+          }
+        },
+        "required": [
+          "prompt"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_publish_note",
+      "description": "发布小红书图文。请显式传 visibility（默认 self，亦支持 public/friends），以使用回读验证的新发布链路；可选北京时间定时与 preview 预填。上传、正文、话题 chip、可见性和时间须验证；提交结果不确定禁止重发。读取 skills/hard_skills/xhs_publish/SKILL.md。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Local image paths (uploaded in order), 1-18, png/jpg/jpeg/webp, each at most 32MB. Usually task_dir/edited_*.png or viral_refs/ reuse"
+          },
+          "title": {
+            "type": "string",
+            "description": "Note title (≤20 chars best, pick from review.title_hints)"
+          },
+          "desc": {
+            "type": "string",
+            "description": "Note body (≥200 chars, finalized via review_sop §Step 4.5 template)"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "最多 10 个真实检索话题，可带 #；必须形成页面话题 chip，不编造热词"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": ["self", "public", "friends"],
+            "default": "self"
+          },
+          "schedule_at": {
+            "type": "string",
+            "description": "ISO 8601 定时时间；无时区按北京时间，范围当前 1 小时至 14 天"
+          },
+          "preview": {
+            "type": "boolean",
+            "default": false,
+            "description": "只预填与回读，不发布，不称作已保存草稿"
+          },
+          "save_draft": {"type": "boolean", "default": false, "description": "保存并核对浏览器本地草稿，目前走 desktop"},
+          "transport": {"type": "string", "enum": ["auto", "cdp", "desktop"], "default": "auto"},
+          "expected_account": {"type": "string", "description": "desktop 创作中心页眉账号名称，运行前回读核对"}
+        },
+        "required": [
+          "images",
+          "title",
+          "desc"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "web_visual_click",
+      "description": "[The tool that ACTUALLY clicks — use it when you want to 'click'] Use this when hardcoded selectors fail (page redesigned / element not found). Mechanism is Set-of-Marks: enumerate every interactive element in the current viewport and overlay red numeric badges -> screenshot, let the VLM answer a multiple-choice 'which number to click' -> precisely scrollIntoView that element and click it (does NOT rely on VLM coordinates, avoiding mis-clicks). If the target is off-screen, it auto-scrolls up/down to find it. After clicking it captures a page fingerprint to verify a real change happened (verified field). Note: web_learn_page only builds an index and never clicks; the only tools that actually perform actions are this one (and web_visual_fill for typing). Prereq: CDP bridge attached. [Smart] On hit, the resolved selector is auto-cached (.cache/web_locator_cache.json); subsequent calls with same URL + target_desc go fast path. [Typical uses] (1) any site where selectors can't be grabbed (2) operating unfamiliar sites (3) when web_execute_js returns not_found (4) when the target is far down a long page and needs scrolling. Write target_desc with position + appearance + text so the VLM picks correctly.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "target_desc": {
+            "type": "string",
+            "description": "Natural-language description of the target element. Include relative position + visual features + visible text. e.g. 'the red \"Publish\" button at top-right of the page' / 'the title input box with placeholder \"Enter title\"' / 'the \"Save draft\" button in the lower-middle area'"
+          }
+        },
+        "required": [
+          "target_desc"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "web_visual_fill",
+      "description": "[Generic fallback] Visually locate an input -> physical click to focus -> CDP insertText to type. Same scenario as web_visual_click, for input fields when selectors fail. [Smart] After the first VLM call, the resolved selector is auto-cached; subsequent calls with the same URL + target_desc go fast path and skip VLM. [Typical uses] (1) any site's form/rich-text editor where selectors can't be grabbed (2) unfamiliar sites (3) React/tiptap/ProseMirror inputs.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "target_desc": {
+            "type": "string",
+            "description": "Natural-language description of the target input (position + appearance + placeholder)"
+          },
+          "text": {
+            "type": "string",
+            "description": "Text to insert (via CDP insertText, friendly to React/tiptap/ProseMirror)"
+          }
+        },
+        "required": [
+          "target_desc",
+          "text"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "web_learn_page",
+      "description": "[Indexing only — NEVER performs actions] It merely identifies the current page's interactive elements and writes them to cache. It does NOT click, type, or trigger anything. To actually click/type you MUST then call web_visual_click / web_visual_fill — a successful learn_page only means 'noted where the elements are', not 'did it'. [When to use] Rarely — only when you anticipate operating many elements on the same page and want to pre-build the index to save later VLM cost; otherwise don't use it, just call web_visual_click directly (which also auto-learns into cache on first use). The VLM identifies the main interactive elements in one shot and caches them (.cache/web_locator_cache.json). Prereq: current tab is already on the target page.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "url_hint": {
+            "type": "string",
+            "description": "[Optional] hint about the current URL; can be omitted (will auto-read location.href)"
+          }
+        },
+        "required": []
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_check_login",
+      "description": "Check Xiaohongshu login through connected CDP or the existing Chrome accessibility tree. Returns observed user_id; desktop nickname can be null. Call before read/interact flows.",
+      "parameters": {
+        "type": "object",
+        "properties": {"transport": {"type": "string", "enum": ["auto", "desktop", "cdp"], "default": "auto"}}
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_list_feeds",
+      "description": "Read home recommendations using CDP or existing Chrome desktop. Desktop returns only rendered cards with observed IDs, exact source links and tokens; unknown counts/media stay null. Open notes via these links; preserve token provenance.",
+      "parameters": {
+        "type": "object",
+        "properties": {"transport": {"type": "string", "enum": ["auto", "desktop", "cdp"], "default": "auto"}}
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_search_feeds",
+      "description": "Search Xiaohongshu content by keyword (reads window.__INITIAL_STATE__.search.feeds, zero VLM). Returns a simplified note list, each with id + xsec_token + xsec_source for downstream tools. xsec_source here is 'pc_search' — you MUST pass it through to get_feed_detail/interact tools, otherwise the token/source mismatch triggers risk control (error_code 300031, '当前笔记暂时无法浏览'). Optional filters narrow results.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "transport": {"type": "string", "enum": ["auto", "desktop", "cdp"], "default": "auto"},
+          "keyword": {
+            "type": "string",
+            "description": "Search keyword"
+          },
+          "filters": {
+            "type": "object",
+            "description": "[Optional] Search filters. Keys (all optional): sort_by(综合|最新|最多点赞|最多评论|最多收藏), note_type(不限|视频|图文), publish_time(不限|一天内|一周内|半年内), search_scope(不限|已看过|未看过|已关注), location(不限|同城|附近)"
+          }
+        },
+        "required": [
+          "keyword"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_get_feed_detail",
+      "description": "Read note detail and comments via CDP or desktop. Desktop opens an exact currently observed source link or reads the current matching detail, groups author/body/topics and loaded comments within the overlay, and reports unavailable media/state as null. load_comments does not claim exhaustive pagination.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "transport": {"type": "string", "enum": ["auto", "desktop", "cdp"], "default": "auto"},
+          "feed_id": {
+            "type": "string",
+            "description": "Note id (from list_feeds / search_feeds result)"
+          },
+          "xsec_token": {
+            "type": "string",
+            "description": "Note xsec_token (from list_feeds / search_feeds result)"
+          },
+          "xsec_source": {
+            "type": "string",
+            "description": "[Optional but IMPORTANT] The token's origin page. Pass through the xsec_source returned alongside the token (search result → 'pc_search', home feed → 'pc_feed'). Mismatch triggers risk control. Defaults to 'pc_feed'."
+          },
+          "load_comments": {
+            "type": "boolean",
+            "description": "Scroll to lazy-load comments",
+            "default": true
+          }
+        },
+        "required": [
+          "feed_id",
+          "xsec_token"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_user_profile",
+      "description": "Read a user profile via CDP or desktop. Desktop follows the exact observed author/self href, returns visible page and notes, and leaves unparsed profile fields null.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "transport": {"type": "string", "enum": ["auto", "desktop", "cdp"], "default": "auto"},
+          "user_id": {
+            "type": "string",
+            "description": "Target user id"
+          },
+          "xsec_token": {
+            "type": "string",
+            "description": "User xsec_token (from a note/search result)"
+          },
+          "xsec_source": {
+            "type": "string",
+            "description": "[Optional] The token's origin page; pass through the xsec_source returned alongside the token. Defaults to 'pc_note'."
+          }
+        },
+        "required": [
+          "user_id",
+          "xsec_token"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_like_feed",
+      "description": "Like / unlike a note (stable selector first, with state verification). Reads current liked state before acting; if already in the target state it skips (idempotent). Requires feed_id + xsec_token.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "transport": {"type": "string", "enum": ["auto", "desktop", "cdp"], "default": "auto"},
+          "owner_id": {"type": "string", "description": "Required for desktop; actual login user_id"},
+          "operation_id": {"type": "string", "description": "Use a new stable intent ID for a deliberately new interaction cycle"},
+          "feed_id": {
+            "type": "string",
+            "description": "Note id"
+          },
+          "xsec_token": {
+            "type": "string",
+            "description": "Note xsec_token"
+          },
+          "unlike": {
+            "type": "boolean",
+            "description": "true = remove the like instead of adding it",
+            "default": false
+          },
+          "xsec_source": {
+            "type": "string",
+            "description": "[Optional] The token's origin page; pass through the xsec_source returned with the token (search → 'pc_search'). Defaults to 'pc_feed'."
+          }
+        },
+        "required": [
+          "feed_id",
+          "xsec_token"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_favorite_feed",
+      "description": "Favorite / unfavorite a note (stable selector first, with state verification). Reads current collected state before acting; if already in the target state it skips (idempotent). Requires feed_id + xsec_token.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "transport": {"type": "string", "enum": ["auto", "desktop", "cdp"], "default": "auto"},
+          "owner_id": {"type": "string", "description": "Required for desktop; actual login user_id"},
+          "operation_id": {"type": "string", "description": "Use a new stable intent ID for a deliberately new interaction cycle"},
+          "feed_id": {
+            "type": "string",
+            "description": "Note id"
+          },
+          "xsec_token": {
+            "type": "string",
+            "description": "Note xsec_token"
+          },
+          "unfavorite": {
+            "type": "boolean",
+            "description": "true = remove the favorite instead of adding it",
+            "default": false
+          },
+          "xsec_source": {
+            "type": "string",
+            "description": "[Optional] The token's origin page; pass through the xsec_source returned with the token (search → 'pc_search'). Defaults to 'pc_feed'."
+          }
+        },
+        "required": [
+          "feed_id",
+          "xsec_token"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_post_comment",
+      "description": "Post a top-level comment on a note (stable selector first). Requires feed_id + xsec_token + content.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "transport": {"type": "string", "enum": ["auto", "desktop", "cdp"], "default": "auto"},
+          "owner_id": {"type": "string", "description": "Required for desktop; actual login user_id"},
+          "action": {"type": "string", "enum": ["send", "prepare", "clear"], "default": "send", "description": "Desktop prepare/clear never submit"},
+          "feed_id": {
+            "type": "string",
+            "description": "Note id"
+          },
+          "xsec_token": {
+            "type": "string",
+            "description": "Note xsec_token"
+          },
+          "content": {
+            "type": "string",
+            "description": "Comment text"
+          },
+          "xsec_source": {
+            "type": "string",
+            "description": "[Optional] The token's origin page; pass through the xsec_source returned with the token (search → 'pc_search'). Defaults to 'pc_feed'."
+          }
+        },
+        "required": [
+          "feed_id",
+          "xsec_token",
+          "content"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_reply_comment",
+      "description": "Reply to a specific comment. Desktop requires owner_id + target author user_id + exact target_content, verifies quoted composer and persisted indented thread; no fabricated comment ID. CDP uses comment_id/user_id. Read xhs_interact Skill first.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "transport": {"type": "string", "enum": ["auto", "desktop", "cdp"], "default": "auto"},
+          "owner_id": {"type": "string"},
+          "action": {"type": "string", "enum": ["prepare", "send", "clear"], "default": "send", "description": "Desktop: prepare doesn't submit; clear requires exact current content"},
+          "target_content": {"type": "string", "description": "Desktop requires full original comment text from visible detail, together with user_id"},
+          "feed_id": {
+            "type": "string",
+            "description": "Note id"
+          },
+          "xsec_token": {
+            "type": "string",
+            "description": "Note xsec_token"
+          },
+          "content": {
+            "type": "string",
+            "description": "Reply text"
+          },
+          "comment_id": {
+            "type": "string",
+            "description": "[Optional] Target comment id (#comment-{id})"
+          },
+          "user_id": {
+            "type": "string",
+            "description": "[Optional] Target comment author user id ([data-user-id]); used when comment_id is unknown"
+          },
+          "xsec_source": {
+            "type": "string",
+            "description": "[Optional] The token's origin page; pass through the xsec_source returned with the token (search → 'pc_search'). Defaults to 'pc_feed'."
+          }
+        },
+        "required": [
+          "feed_id",
+          "xsec_token",
+          "content"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "create_skill",
+      "description": "当总结出有用的流程、prompt、经验时，创建一个新的技能SOP，存入技能库中。以后遇到类似场景即可读取该SOP。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "skill_name": {
+            "type": "string",
+            "description": "技能名称，英文下划线命名，如 xhs_p_tu_prompt"
+          },
+          "description": {
+            "type": "string",
+            "description": "技能的用途描述"
+          },
+          "sop_content": {
+            "type": "string",
+            "description": "技能的 Markdown 格式的 SOP 内容，包含规则、prompt模板、操作步骤等"
+          },
+          "evidence_manifest": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "支撑该技能的可追溯证据列表，至少一条，包含来源平台、样本ID/URL和验证状态"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "description": "是否明确覆盖已有同名技能，默认 false"
+          }
+        },
+        "required": [
+          "skill_name",
+          "description",
+          "sop_content",
+          "evidence_manifest"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "update_user_preference",
+      "description": "记录或更新用户的习惯、偏好（如修图喜欢暗色调、文案喜欢活泼风格等），并保存到用户画像记忆中。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "偏好分类，如 'image_edit', 'copywriting', 'publish_time' 等"
+          },
+          "content": {
+            "type": "string",
+            "description": "具体的偏好内容"
+          }
+        },
+        "required": [
+          "category",
+          "content"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_prepare_note",
+      "description": "预填并验证图文或视频发布页，不点击发布，不保存草稿。先读取 xhs_publish Skill。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "images": {"type": "array", "items": {"type": "string"}},
+          "video": {"type": "string", "description": "与 images 二选一；本地绝对路径"},
+          "title": {"type": "string"},
+          "desc": {"type": "string"},
+          "tags": {"type": "array", "items": {"type": "string"}},
+          "visibility": {"type": "string", "enum": ["self", "public", "friends"], "default": "self"},
+          "schedule_at": {"type": "string", "description": "ISO 8601，北京时间"},
+          "transport": {"type": "string", "enum": ["auto", "cdp", "desktop"], "default": "auto"},
+          "expected_account": {"type": "string"}
+        },
+        "required": ["title", "desc"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_publish_video",
+      "description": "上传视频，等待处理完成，回读标题正文话题、可见性、定时后发布。结果不确定时禁止重发。先读取 xhs_publish Skill。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "video": {"type": "string", "description": "MP4/MOV/M4V/WEBM 本地绝对路径"},
+          "title": {"type": "string"},
+          "desc": {"type": "string"},
+          "tags": {"type": "array", "items": {"type": "string"}},
+          "visibility": {"type": "string", "enum": ["self", "public", "friends"], "default": "self"},
+          "schedule_at": {"type": "string"},
+          "preview": {"type": "boolean", "default": false},
+          "save_draft": {"type": "boolean", "default": false},
+          "transport": {"type": "string", "enum": ["auto", "cdp", "desktop"], "default": "auto"},
+          "expected_account": {"type": "string"}
+        },
+        "required": ["video", "title", "desc"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_publish_longform",
+      "description": "网页长文编辑、正文回读、一键排版、生成笔记图片后预填/存草稿/发布；复用单次提交日志。desktop通路。先读取xhs_publish Skill。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "longform_body": {"type": "string", "description": "长文原文，1–16000字符；会核对非空白文本"},
+          "title": {"type": "string", "description": "最终笔记标题不超过20个UTF-16字符"},
+          "desc": {"type": "string", "description": "最终笔记正文描述，不超过1000个UTF-16字符"},
+          "tags": {"type": "array", "items": {"type": "string"}},
+          "visibility": {"type": "string", "enum": ["self", "public", "friends"], "default": "self"},
+          "schedule_at": {"type": "string"},
+          "preview": {"type": "boolean", "default": false},
+          "save_draft": {"type": "boolean", "default": false},
+          "transport": {"type": "string", "enum": ["auto", "desktop"], "default": "desktop"},
+          "expected_account": {"type": "string"}
+        },
+        "required": ["longform_body", "title", "desc"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_publish_podcast",
+      "description": "上传播客音频和封面，等待上传成功后预填/存草稿/发布。音频10分钟至2小时、不超过1GB；封面不超过32MB。desktop通路。先读取xhs_publish Skill。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "audio": {"type": "string", "description": "m4a/mp3/wav/flac/aac本地绝对路径"},
+          "cover": {"type": "string", "description": "png/jpg/jpeg/webp封面本地绝对路径"},
+          "title": {"type": "string"},
+          "desc": {"type": "string", "description": "可使用00:00等时间点"},
+          "tags": {"type": "array", "items": {"type": "string"}},
+          "visibility": {"type": "string", "enum": ["self", "public", "friends"], "default": "self"},
+          "schedule_at": {"type": "string"},
+          "preview": {"type": "boolean", "default": false},
+          "save_draft": {"type": "boolean", "default": false},
+          "transport": {"type": "string", "enum": ["auto", "desktop"], "default": "desktop"},
+          "expected_account": {"type": "string"}
+        },
+        "required": ["audio", "cover", "title", "desc"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_notifications",
+      "description": "读取评论提及、赞藏或关注通知；分页去重并附页面证据。先读取 xhs_manage Skill。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "kind": {"type": "string", "enum": ["comments", "likes", "follows"], "default": "comments"},
+          "pages": {"type": "integer", "minimum": 1, "maximum": 10, "default": 1},
+          "transport": {"type": "string", "enum": ["auto", "cdp", "desktop"], "default": "auto"}
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_follow_user",
+      "description": "关注/取消关注，读取前后状态，目标已达到则跳过。先读取 xhs_interact Skill。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "transport": {"type": "string", "enum": ["auto", "desktop", "cdp"], "default": "auto"},
+          "owner_id": {"type": "string", "description": "Desktop requires owner ID and current note feed_id to bind the author"},
+          "operation_id": {"type": "string", "description": "Use a new stable intent ID for a deliberately new interaction cycle"},
+          "feed_id": {"type": "string"},
+          "user_id": {"type": "string"},
+          "xsec_token": {"type": "string"},
+          "xsec_source": {"type": "string", "default": "pc_note"},
+          "unfollow": {"type": "boolean", "default": false}
+        },
+        "required": ["user_id"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_own_profile",
+      "description": "由真实登录身份读取自己的主页和作品。先读取 xhs_manage Skill。",
+      "parameters": {"type": "object", "properties": {"transport": {"type": "string", "enum": ["auto", "desktop", "cdp"], "default": "auto"}}}
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_test_account",
+      "description": "读取测试账号、冷却额度和后台暂停状态；bind按已登录主站健康主页的稳定ID与昵称核对并绑定新账号，保留旧账号记录与任务。pause暂停后台。不可降低上限或恢复后台。先读取xhs_manage Skill。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "action": {"type": "string", "enum": ["status", "bind", "pause"], "default": "status"},
+          "owner_id": {"type": "string"},
+          "nickname": {"type": "string"}
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_creator_page",
+      "description": "从创作者网页发现入口并读取作品、草稿、账号/笔记/粉丝数据或其他功能。返回原始可见数据和证据链接；入口缺失/权限限制明确标记。先读取 xhs_manage Skill。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "area": {"type": "string", "enum": ["notes", "overview", "audience", "note_metrics", "drafts", "collections", "longform", "podcast", "products", "live", "ads", "messages", "account"], "default": "notes"},
+          "transport": {"type": "string", "enum": ["auto", "cdp", "desktop"], "default": "auto"}
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_manage_note",
+      "description": "按笔记 ID 和当前账号身份定位自己的作品，打开编辑、修改正文/可见性或删除。保存只命中明确修改按钮，提交不确定禁止重试。先读取 xhs_manage Skill。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "note_id": {"type": "string"},
+          "owner_id": {"type": "string", "description": "从真实登录状态取得，必须与当前账号一致"},
+          "transport": {"type": "string", "enum": ["auto", "cdp", "desktop"], "default": "auto"},
+          "expected_account": {"type": "string", "description": "desktop必填，匹配创作中心当前账号页眉"},
+          "target_title": {"type": "string", "description": "desktop必填，从管理页读取的原笔记标题"},
+          "published_at": {"type": "string", "description": "desktop原笔记发布时间，可消除同名歧义"},
+          "action": {"type": "string", "enum": ["prepare_edit", "edit", "visibility", "delete"], "default": "prepare_edit"},
+          "title": {"type": "string"},
+          "desc": {"type": "string"},
+          "visibility": {"type": "string", "enum": ["self", "public", "friends"]}
+        },
+        "required": ["note_id"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_messages",
+      "description": "网页私信会话列表、读取、预填、清除测试预填和单次发送。按真实owner_id、recipient_id、recipient_name核对；先写发送记录，结果不确定禁止重复发送。先读取xhs_manage Skill；发送需用户授权。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "action": {"type": "string", "enum": ["list", "read", "prepare", "send", "clear"], "default": "list"},
+          "recipient_id": {"type": "string", "description": "从实际/chat/ID或用户主页取得"},
+          "recipient_name": {"type": "string", "description": "会话头实际昵称，必须一致"},
+          "owner_id": {"type": "string", "description": "从当前网页我链接取得，必须一致"},
+          "text": {"type": "string", "maxLength": 500, "description": "prepare/send单行消息；clear必须与当前输入完全一致"},
+          "transport": {"type": "string", "enum": ["desktop", "auto"], "default": "desktop"}
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_drafts",
+      "description": "当前Chrome本地草稿：按类型列出、按真实标题+保存时间打开/删除/直接发布。无稳定草稿ID时null；发布已有媒体不重传，默认self，单次提交独立核对。先读取xhs_manage Skill。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "action": {"type": "string", "enum": ["list", "open", "delete", "publish"], "default": "list"},
+          "transport": {"type": "string", "enum": ["auto", "desktop"], "default": "desktop", "description": "仅macOS桌面通路，不支持CDP重试"},
+          "kind": {"type": "string", "enum": ["image", "video", "longform", "podcast"], "default": "image"},
+          "expected_account": {"type": "string", "description": "真实创作者页眉账号标签"},
+          "title": {"type": "string", "description": "open/delete使用草稿列表的完整标题"},
+          "saved_at": {"type": "string", "description": "open/delete/publish使用实际保存时间 YYYY-MM-DD HH:MM:SS"},
+          "visibility": {"type": "string", "enum": ["self", "public", "friends"], "default": "self"},
+          "schedule_at": {"type": "string", "description": "publish可选定时ISO8601，北京时间1小时至14天"}
+        },
+        "required": ["expected_account"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_collections",
+      "description": "普通合集创建/列表/选择/独立核对，普通create/verify/select会保存并重开当前图文草稿，简介无法独立核对；播客合集创建/列表/编辑/空合集删除。未知ID为null，账号受限停止写操作。先读取xhs_manage Skill。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "action": {"type": "string", "enum": ["inspect", "prepare", "create", "cancel", "list", "open", "edit", "delete", "verify", "select"], "default": "inspect"},
+          "transport": {"type": "string", "enum": ["auto", "desktop"], "default": "desktop"},
+          "kind": {"type": "string", "enum": ["note", "podcast"], "default": "podcast"},
+          "expected_account": {"type": "string"},
+          "target_title": {"type": "string", "description": "普通合集必填，当前图文草稿编辑器原标题"},
+          "target_name": {"type": "string", "description": "普通select/verify或播客open/edit/delete需列表实际原标题"},
+          "target_description": {"type": "string", "description": "播客open/edit/delete需列表实际简介共同定位"},
+          "name": {"type": "string", "maxLength": 20},
+          "description": {"type": "string", "maxLength": 100, "description": "普通合集最多50 UTF-16字符；播客最多100"},
+          "cover": {"type": "string", "description": "播客合集PNG/JPG/JPEG绝对路径，最大5MB"}
+        },
+        "required": ["expected_account"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_rss",
+      "description": "播客RSS真实表单读取/预填/解析地址/请求验证码/确认/取消。须用户真实feed、合集和邮箱验证；缺项返回needs_input；请求验证码与最终确认单次落盘，独立结果未知停止。先读取xhs_manage Skill。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "action": {"type": "string", "enum": ["inspect", "prepare", "fetch", "request_code", "confirm", "cancel"], "default": "inspect"},
+          "transport": {"type": "string", "enum": ["auto", "desktop"], "default": "desktop"},
+          "expected_account": {"type": "string"},
+          "rss_url": {"type": "string"},
+          "start_time": {"type": "string", "description": "网页起始时间输入格式，准备后回读"},
+          "collection_name": {"type": "string", "description": "页面真实已有播客合集名称"},
+          "expected_email": {"type": "string", "description": "解析feed后自动显示的邮箱，须匹配"},
+          "verification_code": {"type": "string", "description": "用户收到的邮箱验证码，不写入操作日志"},
+          "accept_agreement": {"type": "boolean", "default": false}
+        },
+        "required": ["expected_account"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "xhs_content_queue",
+      "description": "持久化内容队列：入队、列表、取消、执行到期项、仅重试提交前失败、读取作品核对中断项。running/uncertain 不自动重发。执行前读取 xhs_publish Skill。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "action": {"type": "string", "enum": ["enqueue", "list", "cancel", "retry", "run_due", "reconcile"], "default": "list"},
+          "publication": {
+            "type": "object",
+            "properties": {
+              "images": {"type": "array", "items": {"type": "string"}},
+              "video": {"type": "string"},
+              "owner_id": {"type": "string", "description": "测试队列必填，来自已绑定健康主页的稳定账号ID"},
+              "audio": {"type": "string"},
+              "cover": {"type": "string"},
+              "longform_body": {"type": "string"},
+              "title": {"type": "string"},
+              "desc": {"type": "string"},
+              "tags": {"type": "array", "items": {"type": "string"}},
+              "visibility": {"type": "string", "enum": ["self", "public", "friends"], "default": "self"},
+              "schedule_at": {"type": "string"},
+              "transport": {"type": "string", "enum": ["auto", "cdp", "desktop"], "default": "auto"},
+              "expected_account": {"type": "string", "description": "desktop 队列必填；执行时匹配创作中心页眉"}
+            },
+            "required": ["title", "desc"]
+          },
+          "run_after": {"type": "string", "description": "开始执行的 ISO 8601 时间，不等于平台 schedule_at"},
+          "item_id": {"type": "string"},
+          "note_id": {"type": "string"},
+          "state": {"type": "string", "enum": ["queued", "running", "done", "failed", "uncertain", "cancelled"]},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 5, "default": 1}
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "web_desktop",
+      "description": "macOS 下使用现有 Chrome 的真实无障碍树、普通键鼠操作。浏览器桥缺失时可用。snapshot 返回当前 ref/snapshot_id；press/fill 必须使用同次观察的引用，动作后重新 snapshot 核对。先读取 perception_action Skill。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "action": {"type": "string", "enum": ["snapshot", "press", "fill", "type", "key", "scroll", "reveal", "hover"], "default": "snapshot"},
+          "ref": {"type": "string"},
+          "snapshot_id": {"type": "string"},
+          "text": {"type": "string", "description": "fill替换文本；type仅向实际聚焦的文本框逐字符输入"},
+          "replace": {"type": "boolean", "default": false, "description": "type前选中全部文字"},
+          "amount": {"type": "integer", "minimum": -1200, "maximum": 1200, "description": "scroll 的像素量，负值向下", "default": -600},
+          "key": {"type": "string", "enum": ["enter", "tab", "escape", "select_all", "address", "go_to_folder", "back", "end"]}
+        }
+      }
+    }
+  }
+]

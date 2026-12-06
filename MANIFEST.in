@@ -1,0 +1,20 @@
+include config.example.json .env.example HOW_TO_RUN.md llms.txt
+recursive-include scripts *.py
+include docs/installation_zh.md docs/CAPABILITY_MATRIX.md
+include docs/OPERATIONS_V1.md
+include docs/THREE_DOMAIN_IMPLEMENTATION.md docs/AUTONOMOUS_SOCIAL_OPERATOR_BLUEPRINT.md
+include docs/RESIDENT_OPERATION.md
+include docs/BEHAVIOR_THINKING_TALK_DESIGN.md docs/MULTIPLATFORM_CONCURRENCY_DESIGN.md
+include docs/DOUYIN_INTEGRATION.md docs/DOUYIN_UPSTREAM_LICENSE.txt
+include docs/NEW_ACCOUNT_TEST_CONTROL.md docs/EXECUTION_PRESENTATION.md
+include docs/DOCUMENTATION_MAP.md docs/OPEN_SOURCE_DISCOVERABILITY.md
+include docs/PROJECT_SOURCES.md docs/RELEASE_VALIDATION.md
+prune skills/local
+prune docs/_local
+prune .trae
+prune tasks
+prune memory
+prune settings
+include config/*.example.json
+include docs/PROJECT_STRUCTURE.md
+exclude config.json .env mykey.json auth.json

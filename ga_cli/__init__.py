@@ -1,0 +1,1 @@
+"""AutoMedia Agent command package."""
